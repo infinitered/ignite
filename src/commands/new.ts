@@ -466,7 +466,9 @@ module.exports = {
     }
     removeDemo = getDefault(options.removeDemo) ? defaultRemoveDemo : boolFlag(options.removeDemo)
 
-    if (!defaultRemoveDemo && removeDemo === undefined) {
+    if (defaultRemoveDemo) {
+      removeDemo = true
+    } else if (removeDemo === undefined) {
       const removeDemoResponse = await prompt.ask<{ removeDemo: boolean }>(() => ({
         type: "confirm",
         name: "removeDemo",
@@ -477,8 +479,6 @@ module.exports = {
         prefix,
       }))
       removeDemo = removeDemoResponse.removeDemo
-    } else {
-      removeDemo = defaultRemoveDemo
     }
     // #endregion
 
