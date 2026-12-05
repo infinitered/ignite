@@ -53,12 +53,8 @@ module.exports = {
     const yarnPath = which("yarn")
     const yarnVersion = yarnPath && (await run("yarn --version", { trim: true }))
     const yarnMajorVersion = parseInt(yarnVersion.split(".")[0], 10)
-    let pnpmPath
-    let pnpmVersion
-    if (yarnMajorVersion === 1) {
-      pnpmPath = which("pnpm")
-      pnpmVersion = pnpmPath && (await run("pnpm --version", { trim: true }))
-    }
+    const pnpmPath = which("pnpm")
+    const pnpmVersion = pnpmPath && (await run("pnpm --version", { trim: true }))
     const bunPath = which("bun")
     const bunVersion = bunPath && (await run("bun --version", { trim: true }))
 
@@ -77,11 +73,13 @@ module.exports = {
     }
     const npmPackages = npmPath ? await packageInfo("npm") : []
     const yarnPackages = yarnPath && yarnMajorVersion === 1 ? await packageInfo("yarn") : []
-    // TODO: list pnpm global packages in doctor output
-    const pnpmPackages = pnpmPath
-      ? [[column1("  "), column2("<no pnpm global package info available>"), column3("")]]
-      : []
-    const haveGlobalPackages = npmPackages.length > 0 || yarnPackages.length > 0
+    const pnpmPackages = pnpmPath ? await packageInfo("pnpm") : []
+    const bunPackages = bunPath ? await packageInfo("bun") : []
+    const haveGlobalPackages =
+      npmPackages.length > 0 ||
+      yarnPackages.length > 0 ||
+      pnpmPackages.length > 0 ||
+      bunPackages.length > 0
 
     info("")
     info(colors.cyan(`JavaScript${haveGlobalPackages ? " (and globally-installed packages)" : ""}`))
@@ -94,6 +92,7 @@ module.exports = {
       pnpmInfo,
       ...pnpmPackages,
       bunInfo,
+      ...bunPackages,
     ])
 
     // -=-=-=- ignite -=-=-=-
