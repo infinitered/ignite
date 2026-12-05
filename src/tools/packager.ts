@@ -155,20 +155,33 @@ function installCmd(options: PackageRunOptions) {
 }
 
 type PackageListOutput = [string, (string) => [string, string][]]
+
+function parseJSONPackageList(output: string): [string, string][] {
+  const json = JSON.parse(output.replace(/npm WARN.+/g, ""))
+  const projects = Array.isArray(json) ? json : [json]
+
+  return projects.flatMap((project) =>
+    Object.keys(project.dependencies || {}).map((key: string): [string, string] => [
+      key,
+      project.dependencies[key].version,
+    ]),
+  )
+}
+
 export function list(options: PackageOptions = packageListOptions): PackageListOutput {
   if (options.packagerName === "pnpm") {
-    // TODO: pnpm list?
-    throw new Error("pnpm list is not supported yet")
+    return [
+      `pnpm list${options.global ? " --global" : ""} --depth=0 --json`,
+      parseJSONPackageList,
+    ]
   } else if (options.packagerName === "bun") {
     return [
-      // TODO do we need to add --global here?
-      `bun pm ls`,
+      `bun pm ls${options.global ? " -g" : ""}`,
       (output: string): [string, string][] => {
-        // Parse yarn's human-readable output
         return output
           .split("\n")
           .reduce((acc: [string, string][], line: string): [string, string][] => {
-            const match = line.match(/info "([^@]+)@([^"]+)" has binaries/)
+            const match = line.match(/((?:@[^/\s]+\/)?[^@\s]+)@([^\s]+)/)
             return match ? [...acc, [match[1], match[2]]] : acc
           }, [])
       },
@@ -192,15 +205,7 @@ export function list(options: PackageOptions = packageListOptions): PackageListO
   } else {
     return [
       `npm list${options.global ? " --global" : ""} --depth=0 --json`,
-      (output: string): [string, string][] => {
-        // npm returns a single JSON blob with a "dependencies" key
-        // however, sometimes npm can emit warning messages prepended to json output
-        const json = JSON.parse(output.replace(/npm WARN.+/g, ""))
-        return Object.keys(json.dependencies || []).map((key: string): [string, string] => [
-          key,
-          json.dependencies[key].version,
-        ])
-      },
+      parseJSONPackageList,
     ]
   }
 }
