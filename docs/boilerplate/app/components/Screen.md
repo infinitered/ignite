@@ -38,7 +38,7 @@ The `contentContainerStyle` prop is an optional `StyleProp<ViewStyle>` object th
 
 ### `safeAreaEdges`
 
-The `safeAreaEdges` prop is an an array of `SafeAreaEdges` that determines which edges of the screen should be considered safe areas. This is useful for handling the notch on iPhone X and other devices. Usage of this prop depends on how the Screen is used. If you have a Header above the screen, the "top" Edge can be omitted. If you have a TabBar, the "bottom" edge can be omitted. In other cases, a value of `["top", "bottom"]` is recommended. The default value is `undefined`.
+The `safeAreaEdges` prop is an array of `SafeAreaEdges` that determines which edges of the screen should be considered safe areas. This is useful for handling the notch on iPhone X and other devices. Usage of this prop depends on how the Screen is used. If you have a Header above the screen, the "top" Edge can be omitted. If you have a TabBar, the "bottom" edge can be omitted. In other cases, a value of `["top", "bottom"]` is recommended. The default value is `undefined`.
 
 ```tsx
 <Screen safeAreaEdges={["top", "bottom"]}>{/* ... content here ... */}</Screen>
