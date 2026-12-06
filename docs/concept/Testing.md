@@ -135,7 +135,7 @@ test("should fetch users", () => {
 })
 ```
 
-This example is derived from the the [Mocking Modules](https://jestjs.io/docs/mock-functions#mocking-modules) section of the Jest docs, where you can read about more sophisticated use cases.
+This example is derived from the [Mocking Modules](https://jestjs.io/docs/mock-functions#mocking-modules) section of the Jest docs, where you can read about more sophisticated use cases.
 
 ### React Native Modules
 
