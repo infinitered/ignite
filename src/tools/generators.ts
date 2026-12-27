@@ -1,11 +1,33 @@
 import * as ejs from "ejs"
 import { filesystem, GluegunToolbox, GluegunPatchingPatchOptions, patching, strings } from "gluegun"
-import * as sharp from "sharp"
 import * as YAML from "yaml"
 
 import { command, direction, heading, igniteHeading, link, p, warning } from "./pretty"
 
 const NEW_LINE = filesystem.eol
+
+type SharpModule = typeof import("sharp")
+
+let sharpModule: SharpModule | undefined
+
+/**
+ * Loads `sharp` lazily so commands that import this module (help, update,
+ * generate) do not crash when sharp's native binary is missing. Only the
+ * app-icon and splash-screen generators need sharp.
+ */
+function loadSharp(): SharpModule {
+  if (!sharpModule) {
+    try {
+      sharpModule = require("sharp") as SharpModule
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error)
+      throw new Error(
+        `Ignite could not load the "sharp" image library, which is required to generate app icons and splash screens. Try reinstalling dependencies (e.g. "pnpm install" or "npm install").\n${reason}`,
+      )
+    }
+  }
+  return sharpModule
+}
 
 type Options = {
   skipSourceEqualityValidation?: boolean
@@ -527,6 +549,7 @@ export async function validateAppIconGenerator(option: `${Platforms}` | "all", f
     const isInvalidSize = await (async function () {
       if (isMissing) return false
 
+      const sharp = loadSharp()
       const metadata = await sharp(inputFilePath).metadata()
       return metadata.width !== 1024 || metadata.height !== 1024
     })()
@@ -571,6 +594,7 @@ export async function validateAppIconGenerator(option: `${Platforms}` | "all", f
  * Generates app-icons for specified option.
  */
 export async function generateAppIcons(option: `${Platforms}` | "all") {
+  const sharp = loadSharp()
   const { path, exists, find, copy, write } = filesystem
   const cwd = process.cwd()
 
@@ -810,6 +834,7 @@ export async function validateSplashScreenGenerator(
   const isInvalidSize = await (async function () {
     if (isMissing) return false
 
+    const sharp = loadSharp()
     const metadata = await sharp(inputFilePath).metadata()
     return metadata.width !== 1024 || metadata.height !== 1024
   })()
@@ -848,6 +873,7 @@ export async function generateSplashScreen(options: {
   iosSize: number
   backgroundColor: string
 }) {
+  const sharp = loadSharp()
   const { androidSize, iosSize, backgroundColor } = options || {}
   const { path, exists, write, find } = filesystem
   const cwd = process.cwd()
